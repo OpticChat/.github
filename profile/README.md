@@ -8,6 +8,7 @@
   <a href="https://optic.chat/en/"><strong>Website (EN)</strong></a> ·
   <a href="https://optic.chat/"><strong>中文官网</strong></a> ·
   <a href="https://optic.chat/en/download.html"><strong>Download (Windows x64)</strong></a> ·
+  <a href="https://optic.chat/en/product.html"><strong>Features</strong></a> ·
   <a href="https://optic.chat/en/quickstart.html"><strong>5-Min Quickstart</strong></a> ·
   <a href="https://github.com/OpticChat/lensbench-mcp"><strong>MCP Server</strong></a> ·
   <a href="https://forum.optic.chat"><strong>Community Forum</strong></a>
@@ -15,21 +16,40 @@
 
 ---
 
-### About optic.chat & LensBench
+### Non-Sequential 3D Simulation & Kernel-Level Ray Filter DSL · 非序列仿真与内核级光线过滤器
 
-**[optic.chat](https://optic.chat)** builds **[LensBench](https://optic.chat/en/product.html)** — a scene-first, multi-group, multi-case unified optical simulation and lens design platform:
+**[LensBench](https://optic.chat/product.html)** brings **3D multi-group, multi-case non-sequential ray tracing** and **sequential lens design** into one unified workbench:
 
-- **3D Scene Mode (Desktop + Built-in AI)**: Unifies multi-group optical assemblies with imaging, ghost paths, thermal load, ray filtering, and 100M+ ray stray-light & True Color CIE simulation. Scene mode is used in the desktop app, where built-in AI can help you assemble and analyze scenes.
-- **Sequential Lens Workbench (`.lens` DSL)**: Plain-text, Git-diffable prescriptions following standard Zemax conventions (`OBJ=0 … IMA`, post-surface glass, `mm` / `µm` / `°`), bidirectional `.zmx` import/export, 32 live analyses with deterministic `ev-…` evidence IDs, tolerancing, ISO 10110 / GB 2D optical drawings, 3D STEP CAD, and Flat Git version trees.
-- **First-Class Free MCP & CLI for Sequential Lens Design**: Connect Claude Code, Claude Desktop, Cursor, VS Code, OpenAI Codex, or Google Antigravity directly to your local sequential `.lens` workspace via [`lensbench-mcp`](https://github.com/OpticChat/lensbench-mcp) with diff-first `dry_run` preview and full undo.
+- **Kernel-Level Ray Filter DSL (`内核级光线过滤器 DSL`)**: Pinpoint every ghost and stray ray with concise single-line expressions—filter by optical surface, part type, reflection/scatter mode, angle of incidence (`aoi`), ray power, or ordered path cascade, both **live during tracing** to focus on target paths and **post-run** to isolate stray light (built-in AI can also draft filter expressions for you):
 
-### 关于 optic.chat 与 LensBench
+```text
+# Filter by part type, reflection & incidence angle · 按零件类型、反射与入射角筛光
+part.type = LENS and mode = reflect and aoi between 10 and 45
 
-**[optic.chat](https://optic.chat/)** 提供桌面光学仿真与设计软件 **[LensBench](https://optic.chat/product.html)**——场景式、多镜组、多工况的统一光学分析与设计平台：
+# Filter by surface glob · 按光学面通配符筛光
+face = "phone.S*" and mode = reflect
 
-- **三维场景模式（桌面端 + 内置 AI）**：统一承载多镜组与成像、鬼像、热载、光线过滤及亿级光线杂光与真彩 CIE 仿真。场景模式在桌面端使用，内置 AI 可帮你搭建与分析。
-- **序列镜组工作台（`.lens` 纯文本处方）**：遵循标准 Zemax 约定（`OBJ=0 … IMA`、面后介质、`mm` / `µm` / `°`），支持 `.zmx` 双向互通、带确定性证据编号（`ev-…`）的 32 项实时分析、公差良率、ISO 10110 / 国标 2D 光学工程图、3D STEP 结构导出与平铺 Git 版本树。
-- **序列设计免费开放 MCP 与 CLI**：通过 [`lensbench-mcp`](https://github.com/OpticChat/lensbench-mcp) 将 Claude Code、Cursor、VS Code、Codex、Antigravity 等外部客户端接入本机序列镜头工作流，所有修改先看差异与前后指标、全程可撤销。
+# Filter by ordered ray path cascade · 按光线经过路径级联筛光
+LENS -> HOUSING -> LENS
+
+# Filter by power threshold & detector surface · 按能量阈值与探测器像面筛光
+power > 1e-4 and aoi < 20 and face.name ~ "IMA"
+```
+
+- **3D Multi-Group & Multi-Case Scene · 三维多镜组与多工况场景**: Combine multiple sequential lens groups, prisms, STL/OBJ mechanical meshes, and LTRF light sources in one 3D space—with 3D gizmo alignment/snapping, in-place lens group edits, and independent multi-case switching ([Scene Guide](https://optic.chat/manual/scene.html)).
+- **Background Offline Resume, 100M+ Rays & True Color CIE · 后台离线续跑、亿级光线与真彩 CIE**: Accumulate rays locally offline by rounds, duration, or continuously; close the tab to keep tracing in the background, pause or restart and resume seamlessly from checkpoints up to **100M+ rays**, and inspect **8-decade log stray light** and **True Color CIE** results ([Phone Camera Stray-Light Walkthrough](https://optic.chat/manual/scene-phone-stray.html)).
+- **Path Isolation, Ray Browser & Statistical Compare · 路径隔离、光线浏览器与统计对比**: One-click *"Trace This Path Only"* highlights any stray path in 3D and verifies energy budgets; the Ray Browser inspects refractive indices and split chains segment by segment, checks sequential-vs-3D consistency before runs, and evaluates statistical significance across changes ([LCoS Two-Group Walkthrough](https://optic.chat/manual/scene-lcos.html)).
+
+> *Scene mode runs in the desktop app, where built-in AI can help you assemble scenes, draft ray filter expressions, and analyze results (creating new scene simulations starts at Personal Pro; Free views existing results).*
+> *场景模式在桌面端使用，内置 AI 可帮你搭建场景、代写过滤表达式与分析结果（新建仿真从个人高级版起，免费版可查看已有结果）。*
+
+---
+
+### Sequential Lens Workbench & Free MCP/CLI · 序列镜组设计与免费 MCP/CLI
+
+- **Plain-Text `.lens` Prescriptions & Evidence IDs · 纯文本处方与确定性证据 id**: Git-diffable `.lens` prescriptions following standard Zemax conventions (`OBJ=0 … IMA`, post-surface glass, `mm` / `µm` / `°`), bidirectional `.zmx` import/export, 32 live analyses in synchronized 4-pane views, and deterministic `ev-…` evidence IDs on every metric and plot.
+- **Starter, Proposal, Tolerancing & 2D/3D Deliverables · 起点、提议、公差与工程图交付**: 100K+ patent priors (`Starter`), multi-route `Proposal` search & structural growth, Flat Git version trees, Monte Carlo yield tolerancing, automatic `Housing` 3D STEP generation, and direct **ISO 10110 / GB/T 13323** 2D optical & mechanical drawings (`PDF` + `DXF`).
+- **Free Standard MCP & CLI for Sequential Design · 序列设计免费开放 MCP 与 CLI**: Connect Claude Code, Claude Desktop, Cursor, VS Code, OpenAI Codex, or Google Antigravity to your local sequential `.lens` workspace via [`lensbench-mcp`](https://github.com/OpticChat/lensbench-mcp)—every edit supports `dry_run` diff preview and full undo without consuming `optic.chat` AI quota.
 
 ---
 
